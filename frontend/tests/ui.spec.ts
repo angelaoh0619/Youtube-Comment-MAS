@@ -40,7 +40,7 @@ async function initial(page:Page){await page.goto('/');await page.getByRole('but
 test('Explore uses five actual groups, preserves other opinions and compares the initial view',async({page})=>{
   await mockApi(page);await initial(page);
   await expect(page.locator('.perspective-card')).toHaveCount(5);
-  await expect(page.locator('.other-opinions')).toContainText('287');
+  await expect(page.getByRole('button',{name:/Browse other opinions · 287/})).toBeVisible();
   await page.getByTestId('card-g4').click();
   await expect(page.locator('.comparison-section')).toHaveCount(3);
   await expect(page.locator('mark.similar')).toHaveText('shorter weeks');

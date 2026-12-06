@@ -271,3 +271,94 @@ h1,.reflect-title h1,.library-intro h1,.agent-modal-header h2,.review-panel>h2,.
 .initial-editor .opinion-input .input-count{padding:0 24px 14px 26px;font-size:11px;color:#9a96ad}
 .initial-editor>.primary{margin-top:20px;padding:15px 20px;font-size:15px}
 @media(max-width:760px){.initial-editor{padding:26px 22px}.initial-editor h1{font-size:32px}.walkthrough-mode .initial-editor .opinion-input textarea[readonly]{padding:66px 18px 8px 20px;font-size:14px}.walkthrough-mode .initial-editor .opinion-input::before{left:20px}.initial-editor .opinion-input .input-count{padding:0 18px 12px 20px}}
+
+/* Explore perspective cards: low-text (Figma: Design Asset / Explore step 1) */
+.perspective-grid{align-items:start}
+.perspective-card{position:relative;height:auto!important;min-height:0!important;border:1.5px solid var(--lavender-line);border-radius:18px;transition:transform .15s,box-shadow .15s}
+.perspective-card:hover{transform:translateY(-3px);box-shadow:0 10px 26px #3a2ca014}
+.perspective-card .card-open{position:absolute;inset:0;z-index:1;border-radius:inherit;background:none}
+.perspective-card .card-open:focus-visible{outline-offset:-3px}
+.perspective-card .card-body{gap:14px;padding:18px 18px 18px}
+.perspective-card .card-head{min-height:0;flex-wrap:nowrap;align-items:center}
+.perspective-card .card-head h2{font-size:15px;line-height:1.25;letter-spacing:-.01em}
+.perspective-card .card-head p{font-size:12px;line-height:1.35;color:#6f6a88}
+.card-stance{font-size:14px;line-height:1.5;font-weight:500;color:#2a2747;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.why-toggle{position:relative;z-index:2;align-self:flex-start;display:inline-flex;align-items:center;gap:4px;padding:2px 0;font-size:12px;font-weight:600;color:var(--purple)}
+.why-toggle:hover{text-decoration:underline;text-underline-offset:3px}
+.card-why{position:relative;z-index:2;margin-top:-4px;padding:12px;border-radius:10px;background:#f7f5ff;font-size:12.5px;line-height:1.55;color:#4a4960;cursor:text}
+@media(max-width:560px){.perspective-grid{grid-template-columns:1fr!important}}
+.card-stats{font-size:11.5px;line-height:1.3;color:#8b879d}
+.card-stats strong{font-weight:600;color:#2a2747}
+.perspective-card .card-alignment{position:relative;z-index:2;margin-top:0;background:none;border:0;padding:2px 0 0}
+.perspective-card .card-why .top-comment{-webkit-line-clamp:4}
+
+/* Comment mix as a dumbbell: share of comments (ring) vs share of likes (dot) */
+.distribution.dumbbell-card{padding:22px 22px 18px;border-radius:18px;background:rgba(255,255,255,.7);border:1.5px solid var(--lavender-line);box-shadow:none}
+.dumbbell-head{display:flex;justify-content:space-between;align-items:flex-end;gap:12px 20px;flex-wrap:wrap;margin-bottom:12px}
+.dumbbell-head h2{font-size:16px;font-weight:700;color:var(--text);margin:0 0 4px}
+.dumbbell-head p{font-size:12.5px;color:#6f6a88}
+.info-dot{color:#9a96ad;font-weight:500;font-size:13px;cursor:help;margin-left:2px}
+.dumbbell-legend{display:flex;gap:16px;font-size:12px;font-weight:500;color:#4a4960}
+.dumbbell-legend span{display:inline-flex;align-items:center;gap:6px}
+.dumbbell-legend i{width:10px;height:10px;border-radius:50%;background:#6f6a88}
+.dumbbell-legend i.ring{background:#fff;border:2px solid #6f6a88}
+.dumbbell-axis,.dumbbell-row{display:grid;grid-template-columns:250px minmax(0,1fr);gap:16px;align-items:center}
+.dumbbell-plot{display:block;position:relative;padding:0 44px;min-width:0}
+.dumbbell-track{display:block;position:relative}
+.dumbbell-axis .dumbbell-track{height:18px}
+.dumbbell-axis .tick{position:absolute;top:0;transform:translateX(-50%);font-size:11px;font-weight:500;color:#9a96ad}
+.dumbbell-rows{display:flex;flex-direction:column;gap:2px}
+.dumbbell-row{width:calc(100% + 16px);margin:0 -8px;padding:4px 8px;border-radius:10px;text-align:left;background:none}
+.dumbbell-row:hover{background:#f7f5ff}
+.dumbbell-name{display:flex;align-items:center;gap:10px;min-width:0}
+.dumbbell-name strong{font-size:13px;font-weight:600;color:#2a2747;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.avatar-blank{width:28px;height:28px;border-radius:50%;background:#efedf8;flex-shrink:0}
+.dumbbell-row .dumbbell-track{height:34px}
+.dumbbell-track .grid{position:absolute;top:0;bottom:0;width:1px;background:#efedf8}
+.dumbbell-track .link{position:absolute;top:50%;height:3px;border-radius:2px;transform:translateY(-50%);background:color-mix(in srgb,var(--accent) 35%,transparent)}
+.dumbbell-track .pt{position:absolute;top:50%;width:12px;height:12px;border-radius:50%;transform:translate(-50%,-50%)}
+.dumbbell-track .pt.comment{background:#fff;border:2.5px solid var(--accent)}
+.dumbbell-track .pt.like{background:var(--accent);box-shadow:0 0 0 2px #fff}
+.dumbbell-track .val{position:absolute;top:50%;transform:translateY(-50%);font-size:10.5px;white-space:nowrap}
+.dumbbell-track .val.comment{color:#6f6a88;font-weight:500}
+.dumbbell-track .val.like{color:#2a2747;font-weight:700}
+.distribution-note{margin-top:10px;font-size:11.5px;color:#9a96ad}
+@media(max-width:760px){.dumbbell-axis,.dumbbell-row{grid-template-columns:minmax(0,1fr);gap:2px}.dumbbell-axis>span:first-child{display:none}.dumbbell-plot{padding:0 36px}.dumbbell-row{padding:8px}}
+.dumbbell-legend{gap:4px;padding:3px;border-radius:999px;background:#f4f2fc}
+.dumbbell-legend button{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;font-size:12px;font-weight:600;color:#6f6a88;background:none;border:0;cursor:pointer;transition:background .2s,color .2s,box-shadow .2s}
+.dumbbell-legend button:hover{color:#2a2747}
+.dumbbell-legend button.active{background:#fff;color:#2a2747;box-shadow:0 1px 3px rgba(42,39,71,.12)}
+.dumbbell-legend button:focus-visible{outline:2px solid var(--violet,#6554e8);outline-offset:1px}
+.dumbbell-legend button i+i{margin-left:-3px}
+.dumbbell-row{transition:transform .6s cubic-bezier(.2,.8,.2,1),background .15s}
+.dumbbell-track .link,.dumbbell-track .pt,.dumbbell-track .val{transition:left .6s cubic-bezier(.2,.8,.2,1),width .6s cubic-bezier(.2,.8,.2,1),transform .6s cubic-bezier(.2,.8,.2,1),opacity .35s,height .35s,background .35s}
+.dumbbell-track .val{left:0}
+.dumbbell-track .val.r{transform:translate(11px,-50%)}
+.dumbbell-track .val.l{transform:translate(calc(-100% - 11px),-50%)}
+.view-comments .dumbbell-track .like,.view-likes .dumbbell-track .comment{opacity:0;pointer-events:none}
+.view-comments .dumbbell-track .pt.like,.view-likes .dumbbell-track .pt.comment{transform:translate(-50%,-50%) scale(.3)}
+.view-comments .dumbbell-track .link,.view-likes .dumbbell-track .link{height:6px;background:color-mix(in srgb,var(--accent) 45%,transparent)}
+.view-comments .dumbbell-track .val.comment{color:#2a2747;font-weight:700}
+@media(prefers-reduced-motion:reduce){.dumbbell-row,.dumbbell-track .link,.dumbbell-track .pt,.dumbbell-track .val{transition:none}}
+
+/* hover-reveal: the card itself grows; a matching negative margin keeps the page from shifting */
+.perspective-card{--ease-card:cubic-bezier(.22,.8,.24,1);transition:transform .3s var(--ease-card),box-shadow .3s,margin-bottom .45s var(--ease-card)}
+.perspective-card:hover,.perspective-card:focus-within{z-index:6}
+.perspective-card .card-why{position:static;display:block;height:0;overflow:hidden;margin:-14px 0 0;padding:0;background:none;border:0;border-radius:0;font-size:12.5px;line-height:1.6;color:#4a4960;cursor:inherit;transition:height .45s var(--ease-card)}
+.perspective-card .card-why-inner{padding-top:14px}
+.perspective-card .card-why p{margin:0;padding:12px 0 2px;border-top:1px solid #ece9f8;opacity:0;transform:translateY(-6px);transition:opacity .2s,transform .3s var(--ease-card)}
+.perspective-card .card-why strong{display:block;margin-bottom:4px;font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--purple)}
+@media(hover:hover){
+.perspective-card:hover,.perspective-card:focus-within{margin-bottom:calc(-1 * var(--why-h,0px));box-shadow:0 16px 34px #3a2ca01f}
+.perspective-card:hover .card-why,.perspective-card:focus-within .card-why{height:var(--why-h,0px)}
+.perspective-card:hover .card-why p,.perspective-card:focus-within .card-why p{opacity:1;transform:none;transition:opacity .3s .12s,transform .4s .08s var(--ease-card)}
+}
+@media(hover:none){.perspective-card .card-why{display:none}}
+@media(prefers-reduced-motion:reduce){.perspective-card,.perspective-card .card-why,.perspective-card .card-why p{transition:none!important}}
+.dumbbell-legend .lg-short{display:none}
+@media(max-width:560px){.dumbbell-legend .lg-long{display:none}.dumbbell-legend .lg-short{display:inline}.dumbbell-legend button{white-space:nowrap}}
+/* chart sits directly on the page: no box, so the cards above lead the hierarchy */
+.distribution.dumbbell-card{background:none;border:0;border-top:1.5px solid var(--lavender-line);border-radius:0;padding:26px 0 0}
+.dumbbell-card .dumbbell-track .grid{background:#e2def3}
+.dumbbell-card .dumbbell-row:hover{background:rgba(255,255,255,.6)}
+.dumbbell-card .dumbbell-legend{background:rgba(255,255,255,.55)}
