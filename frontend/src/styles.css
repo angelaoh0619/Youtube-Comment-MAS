@@ -221,7 +221,6 @@ h1,.reflect-title h1,.library-intro h1,.agent-modal-header h2,.review-panel>h2,.
 .walkthrough-label{color:var(--purple)}
 .walkthrough-steps button{border-color:var(--lavender-line)}
 .before-view{background:var(--soft)}
-.initial-editor{background:#fff;border:1.5px solid var(--lavender-line);box-shadow:0 10px 30px #3a2ca00d}
 /* Library: cover-style hero (slide 01) */
 .video-library{background:var(--soft);min-height:100vh}
 .library-header{border-bottom-color:var(--lavender-line)}
@@ -258,3 +257,17 @@ h1,.reflect-title h1,.library-intro h1,.agent-modal-header h2,.review-panel>h2,.
 .global-header .step-nav button:focus-visible{outline-offset:-3px}
 @media(max-width:760px){.global-header .step-nav{left:50%}.global-header .step-nav button{gap:0;padding:0 4px;font-size:0;letter-spacing:0}.global-header .step-nav button+button{margin-left:26px}.global-header .step-nav button+button::before{left:-22px;width:18px}.global-header .step-nav button.selected{font-size:10px;letter-spacing:1px;gap:6px}}
 @media(max-width:760px){.global-header{gap:10px}.global-header .brand{flex-shrink:0}.global-header .brand img{height:10px}.global-header .step-nav{position:static;transform:none;margin:0 auto}.global-header .step-nav button+button{margin-left:20px}.global-header .step-nav button+button::before{left:-17px;width:14px}}
+
+/* Initial view card (Figma: Design Asset / Initial view card) */
+.initial-editor{padding:30px 32px;border-radius:24px;border:1.5px solid var(--lavender-line);box-shadow:0 10px 30px #3a2ca00d;background:#fff url(/assets/initial-view-wave.jpg) top center/100% auto no-repeat}
+.initial-editor .eyebrow{display:inline-block;background:var(--purple);color:#fff;font-size:11px;font-weight:700;letter-spacing:1.2px;line-height:1.2;padding:6px 11px;border-radius:7px;margin:0 0 16px}
+.initial-editor h1{font-size:40px;line-height:1.08;letter-spacing:-.045em;margin:0 0 16px;color:var(--text)}
+.initial-editor h1 em{font-style:normal;color:var(--purple)}
+.initial-editor>p.muted{font-size:14px;line-height:1.7;color:#6f6a88;margin:0 0 24px}
+.initial-editor .opinion-input{border:0;border-left:4px solid var(--purple);border-radius:4px 14px 14px 4px;background:#f7f5ff}
+.walkthrough-mode .initial-editor .opinion-input{position:relative}
+.walkthrough-mode .initial-editor .opinion-input::before{content:"\201C";position:absolute;left:26px;top:14px;font:800 52px/1 Inter,sans-serif;color:var(--violet-200);pointer-events:none}
+.walkthrough-mode .initial-editor .opinion-input textarea[readonly]{background:transparent;padding:72px 24px 10px 26px;font-size:15px;line-height:1.8;color:#2a2747;min-height:340px;field-sizing:content;resize:none}
+.initial-editor .opinion-input .input-count{padding:0 24px 14px 26px;font-size:11px;color:#9a96ad}
+.initial-editor>.primary{margin-top:20px;padding:15px 20px;font-size:15px}
+@media(max-width:760px){.initial-editor{padding:26px 22px}.initial-editor h1{font-size:32px}.walkthrough-mode .initial-editor .opinion-input textarea[readonly]{padding:66px 18px 8px 20px;font-size:14px}.walkthrough-mode .initial-editor .opinion-input::before{left:20px}.initial-editor .opinion-input .input-count{padding:0 18px 12px 20px}}
