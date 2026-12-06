@@ -211,11 +211,11 @@
 body{background:var(--soft)}
 /* Headlines: Inter ExtraBold, tight tracking as on the slides */
 h1,.reflect-title h1,.library-intro h1,.agent-modal-header h2,.review-panel>h2,.review-item h3{font-family:Inter,Arial,sans-serif;font-weight:800;letter-spacing:-.035em}
-/* Global header: deep indigo bar */
-.global-header{background:var(--indigo);border-bottom:1px solid #ffffff14;color:#fff}
-.video-link{background:#ffffff14;color:#fff;border:1px solid #ffffff24}
-.video-link:hover{background:#ffffff24}
-.user-avatar{background:var(--lime);color:var(--indigo);font-weight:800}
+/* Global header: light lavender bar */
+.global-header{background:#f1efff;border-bottom:1px solid var(--lavender-line);color:var(--text)}
+.video-link{background:#fff;color:var(--indigo);border:1px solid var(--lavender-line)}
+.video-link:hover{background:#faf9ff;border-color:var(--violet-200)}
+.user-avatar{background:var(--purple);color:#fff;font-weight:800}
 /* Light surfaces & cards with lavender outline (slide 04) */
 .walkthrough-banner{background:#fff;border-bottom:1px solid var(--lavender-line)}
 .walkthrough-label{color:var(--purple)}
@@ -243,17 +243,17 @@ h1,.reflect-title h1,.library-intro h1,.agent-modal-header h2,.review-panel>h2,.
 
 /* Header stepper: 01 EXPLORE — 02 CONVERSE — 03 REFLECT (slide 05) */
 .global-header .step-nav{display:flex;align-items:stretch;gap:0;width:auto;height:56px;padding:0;border:0;border-radius:0;background:none}
-.global-header .step-nav button{position:relative;display:flex;align-items:center;gap:9px;height:56px;padding:0 6px;border-radius:0;background:none;color:#a99ff0;font-size:12px;font-weight:700;letter-spacing:1.6px;text-transform:uppercase;white-space:nowrap}
+.global-header .step-nav button{position:relative;display:flex;align-items:center;gap:9px;height:56px;padding:0 6px;border-radius:0;background:none;color:#8f89ad;font-size:12px;font-weight:700;letter-spacing:1.6px;text-transform:uppercase;white-space:nowrap}
 .global-header .step-nav button+button{margin-left:58px}
-.global-header .step-nav button+button::before{content:"";position:absolute;left:-48px;top:50%;width:38px;height:1px;background:linear-gradient(90deg,#ffffff1a,#ffffff40)}
-.step-nav .step-num{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;border:1px solid #ffffff38;font-size:10px;font-weight:800;letter-spacing:0;color:#cfc8ff;font-variant-numeric:tabular-nums;transition:background .15s,color .15s,border-color .15s}
-.global-header .step-nav button::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;border-radius:3px 3px 0 0;background:var(--lime);transform:scaleX(0);transition:transform .2s}
-.global-header .step-nav button:hover{color:#fff;background:none}
-.global-header .step-nav button:hover .step-num{border-color:#ffffff80;color:#fff}
-.global-header .step-nav button.passed{color:#d9d4ff}
-.global-header .step-nav button.passed .step-num{background:var(--purple);border-color:var(--purple);color:#fff}
-.global-header .step-nav button.selected{color:#fff}
-.global-header .step-nav button.selected .step-num{background:var(--lime);border-color:var(--lime);color:var(--indigo)}
+.global-header .step-nav button+button::before{content:"";position:absolute;left:-48px;top:50%;width:38px;height:1px;background:linear-gradient(90deg,#d9d4f5,#b9aeff)}
+.step-nav .step-num{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;border:1px solid #d4cff0;font-size:10px;font-weight:800;letter-spacing:0;color:#8f89ad;font-variant-numeric:tabular-nums;transition:background .15s,color .15s,border-color .15s}
+.global-header .step-nav button::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;border-radius:3px 3px 0 0;background:var(--purple);transform:scaleX(0);transition:transform .2s}
+.global-header .step-nav button:hover{color:var(--indigo);background:none}
+.global-header .step-nav button:hover .step-num{border-color:var(--purple);color:var(--purple)}
+.global-header .step-nav button.passed{color:#5b54a0}
+.global-header .step-nav button.passed .step-num{background:var(--violet-100);border-color:var(--violet-100);color:var(--purple)}
+.global-header .step-nav button.selected{color:var(--indigo)}
+.global-header .step-nav button.selected .step-num{background:var(--purple);border-color:var(--purple);color:#fff}
 .global-header .step-nav button.selected::after{transform:scaleX(1)}
 .global-header .step-nav button:focus-visible{outline-offset:-3px}
 @media(max-width:760px){.global-header .step-nav{left:50%}.global-header .step-nav button{gap:0;padding:0 4px;font-size:0;letter-spacing:0}.global-header .step-nav button+button{margin-left:26px}.global-header .step-nav button+button::before{left:-22px;width:18px}.global-header .step-nav button.selected{font-size:10px;letter-spacing:1px;gap:6px}}
