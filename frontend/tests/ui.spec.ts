@@ -49,7 +49,7 @@ test('Explore uses five actual groups, preserves other opinions and compares the
   await page.getByRole('button',{name:'Show original'}).click();
   await expect(page.locator('.source-comment blockquote')).toContainText('서비스');
   await page.keyboard.press('Escape');await expect(page.getByRole('dialog')).toHaveCount(0);
-  await page.getByRole('button',{name:/Browse other opinions/}).click();
+  await page.getByRole('button',{name:'Browse other opinions',exact:true}).click();
   await expect(page.locator('.comments-modal .source-comment')).toHaveCount(1);
 });
 
