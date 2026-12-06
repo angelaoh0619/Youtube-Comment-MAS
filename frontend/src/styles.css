@@ -362,3 +362,26 @@ h1,.reflect-title h1,.library-intro h1,.agent-modal-header h2,.review-panel>h2,.
 .dumbbell-card .dumbbell-track .grid{background:#e2def3}
 .dumbbell-card .dumbbell-row:hover{background:rgba(255,255,255,.6)}
 .dumbbell-card .dumbbell-legend{background:rgba(255,255,255,.55)}
+/* info tooltip: hover, focus or tap */
+.infotip{position:relative;display:inline-flex;vertical-align:-2px;margin-left:4px}
+.infotip-btn{display:inline-flex;padding:2px;border-radius:50%;color:#9a96ad;background:none;border:0;cursor:pointer;transition:color .15s,background .15s}
+.infotip-btn:hover,.infotip.open .infotip-btn{color:var(--purple);background:#ece9fb}
+.infotip-btn:focus-visible{outline:2px solid var(--purple);outline-offset:1px}
+.infotip-pop{position:absolute;top:calc(100% + 8px);left:50%;z-index:20;width:300px;padding:14px 16px;border-radius:12px;background:#2a2747;color:#e9e7f5;font-size:12.5px;font-weight:400;line-height:1.55;letter-spacing:0;text-transform:none;text-align:left;box-shadow:0 12px 30px #1d1a3a33;opacity:0;visibility:hidden;transform:translate(-50%,-4px);transition:opacity .18s,transform .22s,visibility 0s .22s;pointer-events:none}
+.infotip-pop::before{content:"";position:absolute;top:-5px;left:50%;width:10px;height:10px;background:#2a2747;transform:translateX(-50%) rotate(45deg);border-radius:2px}
+.infotip-pop p{margin:0}.infotip-pop p+p{margin-top:8px}
+.infotip-pop strong{display:block;color:#fff;font-weight:700;font-size:12px;margin-bottom:1px}
+.infotip-pop .infotip-note{color:#b9b5d3;font-size:11.5px;padding-top:8px;border-top:1px solid #ffffff1f}
+.infotip.open .infotip-pop,.infotip-btn:focus-visible+.infotip-pop{opacity:1;visibility:visible;transform:translate(-50%,0);transition:opacity .18s,transform .22s,visibility 0s;pointer-events:auto}
+@media(hover:hover){.infotip:hover .infotip-pop{opacity:1;visibility:visible;transform:translate(-50%,0);transition:opacity .18s .1s,transform .22s .1s,visibility 0s .1s;pointer-events:auto}}
+.dumbbell-head .infotip-pop p{margin:0;font-size:12.5px;color:#d9d6ea}
+.dumbbell-head .infotip-pop p.infotip-note{color:#b9b5d3;font-size:11.5px}
+@media(max-width:560px){.dumbbell-head h2{position:relative}.infotip{position:static}.infotip-pop{left:0;right:0;width:auto;transform:translateY(-4px)}.infotip-pop::before{display:none}.infotip.open .infotip-pop{transform:none}}
+.dumbbell-head .infotip-pop p+p{margin-top:10px}
+/* same bottom-block height in every sort mode, so the grid (and the chart below) never moves */
+.perspective-card .card-stats,.perspective-card .card-alignment{height:64px;box-sizing:border-box}
+.perspective-card .card-stats{display:flex;flex-direction:column;justify-content:center;gap:8px;font-size:12.5px;line-height:1.2;color:#6f6a88}
+.perspective-card .card-stats span{display:flex;align-items:center;gap:8px}
+.perspective-card .card-stats i{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;flex-shrink:0;color:var(--accent);background:color-mix(in srgb,var(--accent) 13%,#fff)}
+.perspective-card .card-stats strong{font-size:13.5px;font-weight:700;color:#2a2747;margin-right:-4px}
+.perspective-card .alignment-head{gap:6px}.perspective-card .alignment-head h3{white-space:nowrap}.perspective-card .alignment-label{white-space:nowrap}
