@@ -457,3 +457,12 @@ h1,.reflect-title h1,.library-intro h1,.agent-modal-header h2,.review-panel>h2,.
 .your-view.focus-different mark.different{background:#fde3dc}
 .your-view.focus-similar mark.different,.your-view.focus-different mark.similar{opacity:.35}
 .explore-basis{margin:8px 0 0;font-size:13px;color:#6f6a88}
+/* shared line icons (replace emoji in Explore) */
+.stat-line{display:inline-flex;align-items:center;gap:5px}
+.stat-line .ico{color:#8b879d;flex-shrink:0}
+.modal-footer .stat-line{gap:6px;color:#6f6a88;font-size:12.5px}
+.modal-footer .stat-line>span{margin:0 4px;color:#b9b5d3}
+.your-view h3{display:flex;align-items:center;gap:7px}
+.your-view h3 .ico{color:var(--purple)}
+.source-meta .stat-line .ico{color:#9a96ad}
+.explore-footer{justify-content:flex-end}
