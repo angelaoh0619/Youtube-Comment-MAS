@@ -466,3 +466,8 @@ h1,.reflect-title h1,.library-intro h1,.agent-modal-header h2,.review-panel>h2,.
 .your-view h3 .ico{color:var(--purple)}
 .source-meta .stat-line .ico{color:#9a96ad}
 .explore-footer{justify-content:flex-end}
+/* chart <-> card linking: everything except the hovered perspective fades */
+.perspective-card{transition:transform .3s var(--ease-card,ease),box-shadow .3s,margin-bottom .45s var(--ease-card,ease),opacity .25s,filter .25s}
+.perspective-card.dimmed{opacity:.35;filter:saturate(.5)}
+.dumbbell-row{transition:transform .6s cubic-bezier(.2,.8,.2,1),background .15s,opacity .2s}
+@media(prefers-reduced-motion:reduce){.perspective-card,.dumbbell-row{transition:none}}
