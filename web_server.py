@@ -620,12 +620,6 @@ class Handler(BaseHTTPRequestHandler):
                     require(isinstance(page, int) and not isinstance(page, bool) and page >= 0, 'Invalid page.')
                     require(group == 'other' or group in app.data.groups, 'Unknown perspective.')
                     comments = (app.data.grouped['other_opinions'] if group == 'other' else app.data.groups[group])['comments']
-                    theme = body.get('theme')
-                    if theme is not None:
-                        themes = app.data.other_themes()
-                        require(group == 'other' and isinstance(theme, int) and not isinstance(theme, bool) and 0 <= theme < len(themes), 'Unknown theme.')
-                        members = set(themes[theme]['comment_ids'])
-                        comments = [c for c in comments if c['comment_id'] in members]
                     size = 12
                     selected = comments[page*size:(page+1)*size]
                     return self.json_response(app.submit(lambda: {'comments': app.data.comments(selected), 'total': len(comments), 'page': page, 'page_size': size}, body.get('request_id')), 202)
