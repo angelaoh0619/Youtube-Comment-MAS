@@ -436,3 +436,23 @@ h1,.reflect-title h1,.library-intro h1,.agent-modal-header h2,.review-panel>h2,.
 .profile-limits li+li{margin-top:6px}
 .profile-v2 .profile-note{margin:0;font-size:11.5px}
 @media(max-width:560px){.profile-v2{padding:16px}.fold-badge{display:none}.fold-rest{padding-left:14px}}
+/* compare tab: one headline per point, details on demand, hover links to the user's view */
+.comparison-section{transition:border-color .2s,box-shadow .2s,background .2s}
+.comparison-section h3{margin-bottom:8px}
+.comparison-section .cmp-lead{margin:0;font-size:14.5px;line-height:1.55;font-weight:500;color:#2a2747;text-wrap:pretty}
+.cmp-lines{margin-left:auto;padding:2px 9px;border-radius:10px;font-size:11px;font-weight:600;white-space:nowrap;letter-spacing:0;background:#edf8f3;color:#10895f}
+.comparison-section.different .cmp-lines{background:#fdf2ef;color:#d8432b}
+.comparison-section.similar:hover,.comparison-section.similar:focus-within{border-color:#9fd9c1;box-shadow:0 6px 18px #10895f14}
+.comparison-section.different:hover,.comparison-section.different:focus-within{border-color:#f5b8aa;box-shadow:0 6px 18px #e8482e14}
+.comparison-section.consideration{background:#fffaf0;border-color:#f2e2b8}
+.comparison-section.consideration .cmp-lead{font-weight:500;color:#5a4a1e}
+.cmp-more{margin-top:8px}
+.cmp-more>summary{display:inline-flex;align-items:center;gap:6px;cursor:pointer;list-style:none;font-size:12px;font-weight:600;color:var(--purple)}
+.cmp-more>summary::-webkit-details-marker{display:none}
+.cmp-more>summary::after{content:"";width:6px;height:6px;border-right:1.6px solid currentColor;border-bottom:1.6px solid currentColor;transform:translateY(-2px) rotate(45deg);transition:transform .2s}
+.cmp-more[open]>summary::after{transform:translateY(1px) rotate(-135deg)}
+.cmp-more>p{margin:8px 0 0;font-size:13px!important;line-height:1.65;color:#4a4960}
+.your-view mark{transition:background .2s,opacity .2s,color .2s;border-radius:3px}
+.your-view.focus-similar mark.similar{background:#d7f2e6}
+.your-view.focus-different mark.different{background:#fde3dc}
+.your-view.focus-similar mark.different,.your-view.focus-different mark.similar{opacity:.35}
