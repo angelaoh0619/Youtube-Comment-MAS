@@ -385,3 +385,54 @@ h1,.reflect-title h1,.library-intro h1,.agent-modal-header h2,.review-panel>h2,.
 .perspective-card .card-stats i{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;flex-shrink:0;color:var(--accent);background:color-mix(in srgb,var(--accent) 13%,#fff)}
 .perspective-card .card-stats strong{font-size:13.5px;font-weight:700;color:#2a2747;margin-right:-4px}
 .perspective-card .alignment-head{gap:6px}.perspective-card .alignment-head h3{white-space:nowrap}.perspective-card .alignment-label{white-space:nowrap}
+/* explore side actions: quiet text links, clearly secondary to the sort pills */
+.explore-tools{gap:4px 18px}
+.explore-tools .tool-button{padding:4px 2px;border:0;border-radius:6px;background:none;color:#6f6a88;font-size:12.5px;font-weight:500;gap:6px}
+.explore-tools .tool-button svg{width:14px;height:14px;opacity:.85}
+.explore-tools .tool-button:hover,.explore-tools .tool-button[aria-expanded=true]{background:none;color:var(--purple);text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
+.explore-tools .tool-button:focus-visible{outline:2px solid var(--purple);outline-offset:2px}
+/* headline sentence always shown in full; supporting sentence lives in the hover panel */
+.perspective-card .card-stance{display:block;-webkit-line-clamp:unset;overflow:visible;text-wrap:pretty}
+.perspective-card .card-why p.card-more{color:#4a4960;font-size:12.5px}
+.perspective-card .card-why p.card-more+p{border-top:0;padding-top:10px}
+/* equal-height cards; stats/meters line up at the bottom. Stretch + the hover negative margin still nets to zero shift */
+.perspective-grid{align-items:stretch}
+.perspective-card .card-body{display:flex;flex-direction:column}
+.perspective-card .card-stats,.perspective-card .card-alignment{margin-top:auto}
+/* agent modal at 80% of its former size */
+.agent-modal{width:min(992px,100%);max-height:calc((100dvh - 64px) * .8)}
+/* perspective profile: one line per item, details on demand */
+.profile-v2{display:flex;flex-direction:column;gap:22px;padding:22px 24px 18px}
+.profile-v2 h3{display:flex;align-items:center;gap:8px;margin:0 0 10px;font-size:13px;font-weight:700;color:var(--text)}
+.profile-v2 h3 small{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:#f1effb;color:#6f6a88;font-size:11px;font-weight:600}
+.profile-lead{padding:16px 18px;border-radius:14px;background:color-mix(in srgb,var(--accent,#6554e8) 7%,#fff);border-left:4px solid var(--accent,#6554e8)}
+.profile-lead .eyebrow{margin:0 0 6px;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:color-mix(in srgb,var(--accent,#6554e8) 80%,#000)}
+.profile-lead-text{margin:0;font-size:16px;line-height:1.45;font-weight:600;color:#2a2747;text-wrap:pretty}
+.profile-full{margin-top:10px}
+.profile-full>summary,.profile-limits>summary{display:inline-flex;align-items:center;gap:6px;cursor:pointer;list-style:none;font-size:12px;font-weight:600;color:var(--purple)}
+.profile-full>summary::-webkit-details-marker,.profile-limits>summary::-webkit-details-marker,.fold>summary::-webkit-details-marker{display:none}
+.profile-full>summary::after,.profile-limits>summary::after{content:"";width:6px;height:6px;border-right:1.6px solid currentColor;border-bottom:1.6px solid currentColor;transform:translateY(-2px) rotate(45deg);transition:transform .2s}
+.profile-full[open]>summary::after,.profile-limits[open]>summary::after{transform:translateY(1px) rotate(-135deg)}
+.profile-full>p{margin:8px 0 0;font-size:13px;line-height:1.65;color:#4a4960}
+.fold-list{display:flex;flex-direction:column;gap:6px}
+.fold{border:1px solid #ece9f8;border-radius:12px;background:#fff;transition:border-color .15s,background .15s}
+.fold>summary{list-style:none;cursor:pointer;border-radius:12px}
+.fold>summary:focus-visible{outline:2px solid var(--purple);outline-offset:2px}
+.fold:has(>summary):hover{border-color:#d9d3f6}
+.fold[open]{background:#faf9ff}
+.fold-row{display:flex;align-items:flex-start;gap:10px;padding:11px 14px}
+.fold-num{display:inline-grid;place-items:center;flex-shrink:0;width:20px;height:20px;margin-top:1px;border-radius:50%;background:var(--accent,#6554e8);color:#fff;font-size:11px;font-weight:700}
+.fold-head{flex:1;font-size:13.5px;line-height:1.5;font-weight:500;color:#2a2747}
+.fold-badge{flex-shrink:0;margin-top:1px;padding:2px 8px;border-radius:10px;background:#f1effb;color:#6f6a88;font-size:11px;font-weight:600;white-space:nowrap}
+.fold-chev{flex-shrink:0;width:7px;height:7px;margin:6px 2px 0 2px;border-right:1.6px solid #9a96ad;border-bottom:1.6px solid #9a96ad;transform:rotate(45deg);transition:transform .2s}
+.fold[open] .fold-chev{transform:translateY(3px) rotate(-135deg)}
+.fold-rest{margin:0;padding:0 14px 13px 44px;font-size:13px;line-height:1.65;color:#5b5772}
+.fold-list.quiet .fold{border-style:dashed}
+.fold-list.quiet .fold-head{font-weight:400;color:#4a4960}
+.fold-list.quiet .fold-rest{padding-left:14px}
+.profile-limits{padding-top:14px;border-top:1px solid #ece9f8}
+.profile-limits>summary{color:#6f6a88}
+.profile-limits ul{margin:10px 0 0;padding-left:18px;font-size:12.5px;line-height:1.6;color:#6f6a88}
+.profile-limits li+li{margin-top:6px}
+.profile-v2 .profile-note{margin:0;font-size:11.5px}
+@media(max-width:560px){.profile-v2{padding:16px}.fold-badge{display:none}.fold-rest{padding-left:14px}}
