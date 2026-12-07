@@ -59,7 +59,7 @@ test('Group selection requires two agents and retry targets only the failed part
   await page.getByRole('button',{name:/Group chat \(1:N\)/}).click();
   const start=page.getByRole('button',{name:'Start group chat',exact:true});await expect(start).toBeDisabled();
   await page.getByRole('checkbox').nth(0).click();await expect(start).toBeDisabled();
-  await page.getByRole('checkbox').nth(3).click();await expect(start).toBeEnabled();await start.click();
+  await page.getByRole('checkbox').nth(3).click();await expect(start).toBeEnabled();await start.click();await page.getByRole('button',{name:'Skip guide',exact:true}).click();
   await page.getByRole('textbox',{name:'Message',exact:true}).fill('What would have to change?');
   await page.getByRole('button',{name:'Send message',exact:true}).click();
   await expect(page.getByRole('button',{name:'Send message',exact:true})).toBeDisabled();
@@ -96,6 +96,7 @@ test('a group question shows the chosen agents and keeps them after reload',asyn
   await page.getByRole('checkbox').nth(0).click();
   await page.getByRole('checkbox').nth(1).click();
   await page.getByRole('button',{name:'Start group chat',exact:true}).click();
+  await page.getByRole('button',{name:'Skip guide',exact:true}).click();
   await page.locator('.recipient-choices button').filter({hasText:'Test the Economics'}).click();
   await page.getByRole('textbox',{name:'Message',exact:true}).fill('I want to ask the services perspective only.');
   await page.getByRole('button',{name:'Send message',exact:true}).click();
