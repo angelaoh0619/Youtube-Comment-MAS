@@ -318,7 +318,6 @@ h1,.reflect-title h1,.library-intro h1,.agent-modal-header h2,.review-panel>h2,.
 .dumbbell-legend button:hover{color:#2a2747}
 .dumbbell-legend button.active{background:#fff;color:#2a2747;box-shadow:0 1px 3px rgba(42,39,71,.12)}
 .dumbbell-legend button:focus-visible{outline:2px solid var(--violet,#6554e8);outline-offset:1px}
-.dumbbell-legend button i+i{margin-left:-3px}
 .dumbbell-row{transition:transform .6s cubic-bezier(.2,.8,.2,1),background .15s}
 .dumbbell-track .link,.dumbbell-track .pt,.dumbbell-track .val{transition:left .6s cubic-bezier(.2,.8,.2,1),width .6s cubic-bezier(.2,.8,.2,1),transform .6s cubic-bezier(.2,.8,.2,1),opacity .35s,height .35s,background .35s}
 .dumbbell-track .val{left:0}
@@ -632,3 +631,76 @@ html[lang=ko] .card-head h2{line-height:1.5}
 @media(max-width:1100px){.review-columns{grid-template-columns:1fr}.review-scroll{max-height:none;overflow:visible;scrollbar-gutter:auto}}
 @media(max-width:760px){.review-panel-head{padding:16px 14px}.review-scroll{padding:22px 14px}.review .item-moment>div{flex-wrap:wrap;gap:6px}.review .item-moment .inline-link{white-space:normal}.review-category-head{flex-wrap:wrap}.review-category-head h2{font-size:17px}.review-category-head>span{margin-left:38px}.review .view-card p{font-size:14px}.review .item-quotes>div{flex-direction:column;gap:3px}}
 .review .moment-transcript{display:flex;align-items:flex-start;gap:10px;margin-top:9px}.moment-transcript>div{flex:1;min-width:0}.moment-transcript strong{font-size:12px;font-weight:600;line-height:1.4}.review .moment-transcript p{margin-top:3px}.review .moment-transcript .room-avatars{flex-shrink:0;margin-top:1px}
+/* Perspective profile: arguments and variations as a keyword cloud, sized by related comments */
+.kw-cloud{position:relative;width:100%;margin:0 auto;container-type:inline-size}
+.kw-bubble{position:absolute;box-sizing:border-box;aspect-ratio:1;height:auto;min-width:0;min-height:0;margin:0;border-radius:50%;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.25em;text-align:center;line-height:1.2;color:#2a2747;cursor:pointer;
+  transition:transform .25s cubic-bezier(.2,.8,.2,1),box-shadow .2s,background .2s,color .2s,border-color .2s;animation:kw-pop .55s cubic-bezier(.2,.8,.2,1) both}
+.kw-bubble.argument{background:radial-gradient(circle at 32% 28%,color-mix(in srgb,var(--accent) 14%,#fff),color-mix(in srgb,var(--accent) 30%,#fff));border:1.5px solid color-mix(in srgb,var(--accent) 45%,#fff);font-weight:600}
+.kw-bubble.variation{background:color-mix(in srgb,var(--accent) 4%,#fff);border:1.5px dashed color-mix(in srgb,var(--accent) 60%,#fff);font-weight:500;color:#4a4960}
+.kw-bubble:hover{transform:scale(1.06);z-index:2;box-shadow:0 8px 22px color-mix(in srgb,var(--accent) 22%,transparent)}
+.kw-bubble:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.kw-bubble.selected{background:var(--accent);border-color:var(--accent);border-style:solid;color:#fff;z-index:3;box-shadow:0 10px 26px color-mix(in srgb,var(--accent) 35%,transparent)}
+.kw-label{max-width:78%;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;word-break:keep-all;overflow-wrap:normal;text-wrap:balance}
+.kw-count{display:inline-flex;align-items:center;gap:3px;font-size:.78em;font-weight:500;opacity:.65}
+.kw-count .ico{width:.95em;height:.95em}
+.kw-detail{min-height:64px;padding:14px 16px;border-radius:12px;background:#faf9ff;border:1px solid #ece9f8;transition:border-color .2s,background .2s}
+.kw-detail.open{background:color-mix(in srgb,var(--accent) 6%,#fff);border-color:color-mix(in srgb,var(--accent) 30%,#fff)}
+.kw-detail-kind{display:flex;align-items:center;gap:5px;margin:0 0 6px;font-size:11px;font-weight:600;color:#6f6a88}
+.kw-detail h4{margin:0 0 6px;font-size:15px;color:#2a2747}
+.kw-detail>p:last-child{margin:0;font-size:13px;line-height:1.65;color:#4a4960}
+.kw-detail-hint{margin:0;font-size:12.5px;color:#9a96ad}
+@keyframes kw-pop{from{opacity:0;transform:scale(.55)}}
+@media(prefers-reduced-motion:reduce){.kw-bubble{animation:none;transition:none}}
+/* Reflect follows the Explore type ladder:
+   step eyebrow 15 → page title 34 → basis line 13 → section 16 → sub-section 15 → item 14 → meta 12–12.5 */
+.reflect{padding-top:44px;gap:27px}
+.reflect-title .eyebrow{letter-spacing:.6px}
+.reflect-title h1{margin-bottom:0}
+.reflect .reflect-title>p.reflect-basis{margin:8px 0 0;font-size:13px;line-height:1.55;color:#6f6a88;max-width:760px}
+.reflect .reflect-label{font-size:16px;font-weight:700;letter-spacing:0;color:var(--text);text-transform:none}
+.reflect .reflect-help{font-size:12.5px;color:#6f6a88}
+.reflect-prompts p{font-size:12.5px}
+.review .review-panel-head h2{font-size:16px;letter-spacing:0}
+.review .review-category-head h2{font-size:15px}
+.review .review-item h3{font-size:14px}
+.review .review-item .item-explanation{font-size:13px}
+html[lang=ko] .reflect-title .eyebrow{letter-spacing:0}
+/* Two keyword panels side by side: why they hold the view | where the group splits */
+.kw-section{display:flex;flex-direction:column;gap:10px}
+.kw-note{margin:0;align-self:flex-end;font-size:11.5px;color:#9a96ad}
+.kw-columns{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:18px;align-items:stretch}
+.kw-column{display:flex;flex-direction:column;gap:14px;min-width:0;padding:16px 18px 18px;border-radius:16px;background:#fff;border:1px solid #ece9f8}
+.kw-column.argument{background:color-mix(in srgb,var(--accent) 3%,#fff)}
+.kw-column>h3{margin:0}
+.kw-dot{display:inline-block;width:11px;height:11px;border-radius:50%;flex-shrink:0}
+.kw-dot.argument{background:color-mix(in srgb,var(--accent) 30%,#fff);border:1.5px solid color-mix(in srgb,var(--accent) 60%,#fff)}
+.kw-dot.variation{background:#fff;border:1.5px dashed color-mix(in srgb,var(--accent) 70%,#fff)}
+.kw-stage{flex:1;display:flex;align-items:center;min-height:240px;padding:4px 0}
+.kw-column .kw-detail{min-height:96px}
+.kw-column .loading{flex:1;justify-content:center}
+/* Larger perspective window */
+.agent-modal{width:min(1320px,100%);height:min(900px,calc(100dvh - 48px));max-height:calc(100dvh - 48px)}
+.agent-modal>.profile-body,.agent-modal>.comparison-body{flex:1;min-height:0}
+.modal-backdrop:has(.agent-modal){padding:24px}
+@media(max-width:860px){.kw-columns{grid-template-columns:1fr}}
+@media(max-width:760px){.agent-modal{height:calc(100dvh - 28px);max-height:calc(100dvh - 28px)}.modal-backdrop:has(.agent-modal){padding:14px}}
+/* Reflect: the category in focus (clicked tag, or the one scrolled to under All) stays vivid; the rest of both views fades */
+.review-view .view-card p,.review-view .opinion-highlight,.review-view .opinion-legend span{transition:color .3s,opacity .3s}
+.review-view[data-focus] .view-card p{color:#c4c0d4}
+.review-view[data-focus] .opinion-highlight,.review-view[data-focus] .opinion-legend span{opacity:.28}
+.review-view[data-focus=stayed] .stayed,.review-view[data-focus=changed] .changed,.review-view[data-focus=new] .new,.review-view[data-focus=open] .open{opacity:1}
+@media(prefers-reduced-motion:reduce){.review-view .view-card p,.review-view .opinion-highlight,.review-view .opinion-legend span{transition:none}}
+/* Reflect review: both views side by side on top, observations full width below */
+.review .review-columns{grid-template-columns:minmax(0,1fr);gap:28px}
+.review .review-view{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 24px;align-items:stretch}
+.review .review-view>.opinion-section{display:flex;flex-direction:column;margin:0}
+.review .review-view>.opinion-section>.view-card{flex:1}
+.review .review-view>:not(.opinion-section){grid-column:1/-1}
+.review .review-view>.opinion-legend{margin-top:4px}
+@media(max-width:760px){.review .review-view{grid-template-columns:minmax(0,1fr)}}
+.review .review-view>.opinion-section>.view-card{max-height:280px;overflow-y:auto;overscroll-behavior-y:contain;scrollbar-gutter:stable}
+.review .review-view-foot{display:flex;align-items:center;justify-content:space-between;gap:8px 20px;flex-wrap:wrap}
+.review .review-view-foot>.reflect-help{margin:0}
+.review .review-scroll{max-height:min(626px,max(380px,calc(100dvh - 560px)))}
+@media(max-width:1100px){.review .review-view>.opinion-section>.view-card{max-height:none;overflow:visible}}
+.review-view[data-focus=stayed] .opinion-legend span.stayed,.review-view[data-focus=changed] .opinion-legend span.changed,.review-view[data-focus=new] .opinion-legend span.new,.review-view[data-focus=open] .opinion-legend span.open{opacity:1}

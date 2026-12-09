@@ -99,14 +99,63 @@ function Fold({text,index,badge}:{text:string;index?:number;badge?:ReactNode}){
   const row=<span className="fold-row">{index!==undefined&&<span className="fold-num" aria-hidden="true">{index}</span>}<span className="fold-head">{head}</span>{badge}{rest&&<span className="fold-chev" aria-hidden="true"/>}</span>;
   return rest?<details className="fold"><summary>{row}</summary><p className="fold-rest">{rest}</p></details>:<div className="fold">{row}</div>;
 }
+type KeywordSet={arguments:string[];variations:string[]};
+type Bubble={key:string;kind:'argument'|'variation';label:string;text:string;count:number};
+/** Places circles largest-first along a wide elliptical spiral, so they settle into one cloud. Deterministic. */
+function packBubbles(radii:number[],gap=7){
+  const placed:{x:number;y:number;r:number}[]=[];
+  for(const r of radii){
+    let spot={x:0,y:0};
+    if(placed.length)for(let step=1;step<6000;step++){
+      const angle=step*.3,distance=step*.55,x=Math.cos(angle)*distance*1.7,y=Math.sin(angle)*distance*.75;
+      if(placed.every(p=>Math.hypot(p.x-x,p.y-y)>=p.r+r+gap)){spot={x,y};break;}
+    }
+    placed.push({...spot,r});
+  }
+  return placed;
+}
+const KIND_TITLE={argument:'Why they hold this view',variation:'Where the group splits'} as const;
+function KeywordCloud({bubbles,radius}:{bubbles:Bubble[];radius:(count:number)=>number}){
+  const [selected,setSelected]=useState<string|null>(null);
+  // Shrink the label until its longest word fits the circle, so words never break mid-word.
+  const wordEm=(word:string)=>Array.from(word).reduce((sum,ch)=>sum+(/[\u1100-\u11ff\u3130-\u318f\uac00-\ud7af\u4e00-\u9fff]/.test(ch)?.95:.6),0);
+  const fontPx=(label:string,r:number)=>Math.max(9.5,Math.min(Math.max(11,r*.22),r*1.5/Math.max(1,...label.split(/\s+/).map(wordEm))));
+  const sorted=[...bubbles].sort((a,b)=>b.count-a.count);
+  const spots=packBubbles(sorted.map(b=>radius(b.count)));
+  const minX=Math.min(...spots.map(s=>s.x-s.r)),maxX=Math.max(...spots.map(s=>s.x+s.r));
+  const minY=Math.min(...spots.map(s=>s.y-s.r)),maxY=Math.max(...spots.map(s=>s.y+s.r));
+  const width=maxX-minX,height=maxY-minY;
+  const active=bubbles.find(b=>b.key===selected);
+  return <>
+    <div className="kw-stage"><div className="kw-cloud" style={{aspectRatio:`${width} / ${height}`,maxWidth:width}}>
+      {sorted.map((b,i)=>{const s=spots[i];return <button key={b.key} type="button" className={`kw-bubble ${b.kind}${selected===b.key?' selected':''}`} aria-pressed={selected===b.key}
+        aria-label={`${b.label} · ${b.count} ${t("comments")}`}
+        style={{left:`${(s.x-s.r-minX)/width*100}%`,top:`${(s.y-s.r-minY)/height*100}%`,width:`${2*s.r/width*100}%`,fontSize:`max(9.5px,${fontPx(b.label,s.r)/width*100}cqw)`,animationDelay:`${i*45}ms`}}
+        onClick={()=>setSelected(selected===b.key?null:b.key)}><span className="kw-label">{b.label}</span><span className="kw-count"><IconComment size={10}/>{b.count}</span></button>;})}
+    </div></div>
+    <div className={`kw-detail${active?' open':''}`} aria-live="polite">{active?<><p className="kw-detail-kind"><IconComment size={12}/>{active.count} {t("comments")}</p><h4>{active.label}</h4><p>{active.text}</p></>:<p className="kw-detail-hint">{t("Select a keyword to read what this part of the group says.")}</p>}</div>
+  </>;
+}
 function ProfileBody({agent}:{agent:Agent}){
+  const language=useLanguage();
   const [lead]=splitLead(agent.stance);
+  const [keywords,setKeywords]=useState<KeywordSet|'error'|null>(null);
+  useEffect(()=>{const controller=new AbortController();setKeywords(null);task<{agents:Record<string,KeywordSet>}>('/keywords',{},controller.signal).then(r=>{const k=r.agents[agent.agent_id];setKeywords(k&&k.arguments.length===agent.arguments.length&&k.variations.length===agent.variations.length?k:'error');}).catch(e=>{if(e.name!=='AbortError')setKeywords('error');});return()=>controller.abort();},[agent.agent_id,agent.arguments.length,agent.variations.length,language]);
+  const ready=keywords&&keywords!=='error'?keywords:null;
+  const groups=([['argument',agent.arguments,ready?.arguments],['variation',agent.variations,ready?.variations]] as const)
+    .map(([kind,items,labels])=>({kind,bubbles:items.map((x,i):Bubble=>({key:`${kind}${i}`,kind,label:labels?.[i]??'',text:x.text,count:x.comment_ids.length}))}))
+    .filter(g=>g.bubbles.length>0);
+  // One size scale for both clouds, so equal circles mean equal comment counts across the two panels.
+  const counts=groups.flatMap(g=>g.bubbles.map(b=>b.count)),lo=Math.min(...counts),hi=Math.max(...counts);
+  const radius=(c:number)=>{const share=hi>lo?(c-lo)/(hi-lo):.5;return Math.sqrt(40*40+share*(78*78-40*40));};
   return <div className="profile-body profile-v2" style={{'--accent':visual(agent.agent_id).color} as CSSProperties}>
     <section className="profile-lead"><p className="eyebrow">{t("In one line")}</p><p className="profile-lead-text">{lead}</p><details className="profile-full"><summary>{t("Read the full summary")}</summary><p>{agent.full_stance}</p></details></section>
-    {agent.arguments.length>0&&<section><h3>{t("Why they hold this view")} <small>{agent.arguments.length}</small></h3><div className="fold-list">{agent.arguments.map((x,i)=><Fold key={x.text} index={i+1} text={x.text} badge={x.comment_ids.length?<span className="fold-badge">{x.comment_ids.length} {t("comments")}</span>:undefined}/>)}</div></section>}
-    {agent.variations.length>0&&<section><h3>{t("Where the group splits")} <small>{agent.variations.length}</small></h3><div className="fold-list quiet">{agent.variations.map(x=><Fold key={x.text} text={x.text}/>)}</div></section>}
+    {groups.length>0&&<section className="kw-section">{ready&&<p className="kw-note">{t("Bigger circle = more related comments")}</p>}<div className="kw-columns">{groups.map(g=><div key={g.kind} className={`kw-column ${g.kind}`}>
+      <h3><i className={`kw-dot ${g.kind}`} aria-hidden="true"/>{t(KIND_TITLE[g.kind])} <small>{g.bubbles.length}</small></h3>
+      {keywords==='error'?<div className={`fold-list${g.kind==='variation'?' quiet':''}`}>{g.bubbles.map((b,i)=><Fold key={b.key} index={g.kind==='argument'?i+1:undefined} text={b.text} badge={g.kind==='argument'&&b.count?<span className="fold-badge">{b.count} {t("comments")}</span>:undefined}/>)}</div>
+        :ready?<KeywordCloud key={agent.agent_id+g.kind} bubbles={g.bubbles} radius={radius}/>:<Spinner label={t("Drawing the keyword map…")}/>}
+    </div>)}</div></section>}
     {agent.limitations.length>0&&<details className="profile-limits"><summary>{t("What these comments can’t establish (")}{agent.limitations.length})</summary><ul>{agent.limitations.map(t=><li key={t}>{t}</li>)}</ul></details>}
-    
   </div>;
 }
 
@@ -119,10 +168,10 @@ function WhyPanel({label,more,children}:{label:string;more?:string;children:Reac
   return <div className="card-why"><div className="card-why-inner" ref={ref}>{more&&<p className="card-more">{more}</p>}<p><strong>{label}</strong>{children}</p></div></div>;
 }
 
-type DbView='both'|'comments'|'likes';
-const DB_VIEWS:{id:DbView;label:string;short:string;icon?:string}[]=[{id:'both',label:'Both',short:'Both'},{id:'comments',label:'Share of comments',short:'Comments',icon:'ring'},{id:'likes',label:'Share of likes',short:'Likes',icon:'dot'}];
+type DbView='comments'|'likes';
+const DB_VIEWS:{id:DbView;label:string;short:string;icon:string}[]=[{id:'comments',label:'Share of comments',short:'Comments',icon:'ring'},{id:'likes',label:'Share of likes',short:'Likes',icon:'dot'}];
 function Dumbbell({catalog,agents,onAgent,onOther,onHot}:{catalog:Catalog;agents:Agent[];onAgent:(a:Agent)=>void;onOther:()=>void;onHot:(id:string|null)=>void}){
-  const [view,setView]=useState<DbView>('both');
+  const [view,setView]=useState<DbView>('comments');
   const rowEls=useRef(new Map<string,HTMLElement>());
   const before=useRef(new Map<string,number>());
   const other=catalog.other_statistics;
@@ -140,15 +189,13 @@ function Dumbbell({catalog,agents,onAgent,onOther,onHot}:{catalog:Catalog;agents
     if(window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
     rowEls.current.forEach((el,k)=>{const old=prev.get(k);if(old===undefined)return;const d=old-el.getBoundingClientRect().top;if(Math.abs(d)<1)return;el.style.transition='none';el.style.transform=`translateY(${d}px)`;el.getBoundingClientRect();el.style.transition='';el.style.transform='';});
   },[view]);
-  const hint=view==='both'?t("How much each perspective is commented on vs. how much it is liked."):view==='comments'?t("Sorted by share of comments."):t("Sorted by share of likes.");
-  return <section className={`distribution dumbbell-card view-${view}`} aria-labelledby="distribution-title"><div className="dumbbell-head"><div><h2 id="distribution-title">{t("How the comment sections are comprised of")} <InfoTip label={t("About these numbers")}><p><strong>{t("Share of comments")}</strong>{t("Of the")} {number(catalog.counts.keep)} {t("comments with a view, the share belonging to each perspective. Each comment counts once.")}</p><p><strong>{t("Share of likes")}</strong>{t("Of the")} {number(catalog.counts.likes)} {t("likes on those comments, the share each perspective received.")}</p><p className="infotip-note">{t("Other opinions are comments that didn’t fit any of the five perspectives.")}</p></InfoTip></h2><p aria-live="polite">{hint}</p></div><div className="dumbbell-legend" role="group" aria-label={t("Show measure")}>{DB_VIEWS.map(v=><button key={v.id} type="button" aria-label={t(v.label)} className={view===v.id?'active':''} aria-pressed={view===v.id} onClick={()=>choose(v.id)}>{v.icon?<i className={v.icon}/>:<><i className="ring"/><i className="dot"/></>}<span className="lg-long">{t(v.label)}</span><span className="lg-short">{t(v.short)}</span></button>)}</div></div>
+  const hint=view==='comments'?t("Sorted by share of comments."):t("Sorted by share of likes.");
+  return <section className={`distribution dumbbell-card view-${view}`} aria-labelledby="distribution-title"><div className="dumbbell-head"><div><h2 id="distribution-title">{t("How the comment sections are comprised of")} <InfoTip label={t("About these numbers")}><p><strong>{t("Share of comments")}</strong>{t("Of the")} {number(catalog.counts.keep)} {t("comments with a view, the share belonging to each perspective. Each comment counts once.")}</p><p><strong>{t("Share of likes")}</strong>{t("Of the")} {number(catalog.counts.likes)} {t("likes on those comments, the share each perspective received.")}</p><p className="infotip-note">{t("Other opinions are comments that didn’t fit any of the five perspectives.")}</p></InfoTip></h2><p aria-live="polite">{hint}</p></div><div className="dumbbell-legend" role="group" aria-label={t("Show measure")}>{DB_VIEWS.map(v=><button key={v.id} type="button" aria-label={t(v.label)} className={view===v.id?'active':''} aria-pressed={view===v.id} onClick={()=>choose(v.id)}><i className={v.icon}/><span className="lg-long">{t(v.label)}</span><span className="lg-short">{t(v.short)}</span></button>)}</div></div>
 <div className="dumbbell-axis" aria-hidden="true"><span/><span className="dumbbell-plot"><span className="dumbbell-track">{ticks.map(t=><span key={t} className="tick" style={{left:x(t)}}>{percent(t)}</span>)}</span></span></div>
 <div className="dumbbell-rows">{rows.map(r=>{
-  const lo=Math.min(r.cm,r.lk),hi=Math.max(r.cm,r.lk),cmLow=r.cm<=r.lk;
-  const link=view==='both'?{left:x(lo),width:`${pct(hi)-pct(lo)}%`}:{left:'0%',width:x(view==='comments'?r.cm:r.lk)};
-  const cmRight=view!=='both'||!cmLow,lkRight=view!=='both'||cmLow;
+  const link={left:'0%',width:x(view==='comments'?r.cm:r.lk)};
   const label=t("{0}: {1} of comments, {2} of likes",{"0":r.agent?r.name:t('Other opinions'),"1":percent(r.cm),"2":percent(r.lk)});
-  return <button key={r.key} ref={el=>{if(el)rowEls.current.set(r.key,el);else rowEls.current.delete(r.key);}} className="dumbbell-row" style={{'--accent':r.color} as CSSProperties} onMouseEnter={()=>onHot(r.key)} onMouseLeave={()=>onHot(null)} onFocus={()=>onHot(r.key)} onBlur={()=>onHot(null)} title={label} aria-label={r.agent?t("{0}. Open perspective",{"0":label}):t("Browse other opinions · {0}. {1}",{"0":number(catalog.counts.other),"1":label})} onClick={()=>r.agent?onAgent(r.agent):onOther()}><span className="dumbbell-name">{r.agent?<Avatar id={r.key} size={28}/>:<AnonAvatar size={28}/>}<strong>{r.name}</strong></span><span className="dumbbell-plot"><span className="dumbbell-track">{ticks.map(t=><span key={t} className="grid" style={{left:x(t)}}/>)}<span className="link" style={link}/><span className="pt comment" style={{left:x(r.cm)}}/><span className="pt like" style={{left:x(r.lk)}}/><span className={`val comment ${cmRight?'r':'l'}`} style={{left:x(r.cm)}}>{percent(r.cm)}</span><span className={`val like ${lkRight?'r':'l'}`} style={{left:x(r.lk)}}>{percent(r.lk)}</span></span></span></button>;})}</div>
+  return <button key={r.key} ref={el=>{if(el)rowEls.current.set(r.key,el);else rowEls.current.delete(r.key);}} className="dumbbell-row" style={{'--accent':r.color} as CSSProperties} onMouseEnter={()=>onHot(r.key)} onMouseLeave={()=>onHot(null)} onFocus={()=>onHot(r.key)} onBlur={()=>onHot(null)} title={label} aria-label={r.agent?t("{0}. Open perspective",{"0":label}):t("Browse other opinions · {0}. {1}",{"0":number(catalog.counts.other),"1":label})} onClick={()=>r.agent?onAgent(r.agent):onOther()}><span className="dumbbell-name">{r.agent?<Avatar id={r.key} size={28}/>:<AnonAvatar size={28}/>}<strong>{r.name}</strong></span><span className="dumbbell-plot"><span className="dumbbell-track">{ticks.map(t=><span key={t} className="grid" style={{left:x(t)}}/>)}<span className="link" style={link}/><span className="pt comment" style={{left:x(r.cm)}}/><span className="pt like" style={{left:x(r.lk)}}/><span className="val comment r" style={{left:x(r.cm)}}>{percent(r.cm)}</span><span className="val like r" style={{left:x(r.lk)}}>{percent(r.lk)}</span></span></span></button>;})}</div>
 </section>;
 }
 

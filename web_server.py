@@ -651,7 +651,7 @@ class Handler(BaseHTTPRequestHandler):
                 elif analysis_id != 'example':
                     raise FileNotFoundError('Analysis not found.')
                 if app.catalog.get('read_only'):
-                    readable = method == 'GET' or (method == 'POST' and path in ('/api/compare', '/api/alignment', '/api/comments'))
+                    readable = method == 'GET' or (method == 'POST' and path in ('/api/compare', '/api/alignment', '/api/keywords', '/api/comments'))
                     if not readable:
                         return self.json_response({'error': 'This is a recorded example. Choose Write your own view to start a personal session.'}, 403)
                 if path == '/api/bootstrap' and method == 'GET':
@@ -703,6 +703,9 @@ class Handler(BaseHTTPRequestHandler):
                 if path == '/api/alignment' and method == 'POST':
                     body = self.body()
                     return self.json_response(app.submit(lambda: app.data.alignment(body.get('initial_opinion'), language), body.get('request_id')), 202)
+                if path == '/api/keywords' and method == 'POST':
+                    body = self.body()
+                    return self.json_response(app.submit(lambda: app.data.keywords(language), body.get('request_id')), 202)
                 if path == '/api/reflect' and method == 'POST':
                     body = self.body()
                     response_language = self.headers.get('X-UI-Language')

@@ -66,16 +66,16 @@ function WriteView({catalog,rooms,initial,value,onChange,onReview,pending,error,
   const editor=useRef<HTMLTextAreaElement>(null);
   const titles=Object.fromEntries(catalog.agents.map(a=>[a.agent_id,a.title]));
   function prompt(label:string){const lead=value.trim()?value.replace(/\s+$/,'')+'\n\n':'';const next=`${lead}${label}: `;onChange(next);requestAnimationFrame(()=>{const el=editor.current;if(el){el.focus();el.setSelectionRange(next.length,next.length);}});}
-  return <main className="reflect"><div className="reflect-title"><p className="eyebrow">{t("STEP 03 · REFLECTION ON ONE'S OWN VIEWPOINT")}</p><h1>{catalog.read_only?t("The example’s current view"):t("What do you think now?")}</h1><p>{catalog.read_only?t("This view was prepared for the example after the discussions. Compare it with the starting view and see the completed reflection."):t("After exploring different views, write what you believe now. You can keep your original opinion, revise it, or add a new consideration. There is no right answer.")}</p></div>
+  return <main className="reflect"><div className="reflect-title"><p className="eyebrow">{t("STEP 03 · REFLECTION ON ONE'S OWN VIEWPOINT")}</p><h1>{catalog.read_only?t("The example’s current view"):t("What do you think now?")}</h1><p className="reflect-basis">{catalog.read_only?t("This view was prepared for the example after the discussions. Compare it with the starting view and see the completed reflection."):t("After exploring different views, write what you believe now. You can keep your original opinion, revise it, or add a new consideration. There is no right answer.")}</p></div>
     <div className="reflect-columns"><section className="reflect-context">
-      <h2 className="reflect-label">{t("📌 YOUR INITIAL VIEW")}</h2>
+      <h2 className="reflect-label">{t("Your initial view")}</h2>
       <div className="initial-box"><p>{initial}</p><button className="inline-link" onClick={onEditInitial}>{catalog.read_only?t("Read initial view"):t("Edit initial view")}</button></div>
-      <h2 className="reflect-label conversations-label">{t("💬 YOUR CONVERSATIONS")}</h2>
+      <h2 className="reflect-label conversations-label">{t("Your conversations")}</h2>
       <p className="reflect-help">{t("The system will read these together with your initial and current views.")}</p>
       <div className="reflect-rooms">{rooms.map(r=>{const group=r.participants.length>1;return <button key={r.room_id} className="reflect-room" onClick={()=>onOpenRoom(r.room_id)} title={t("Open this conversation")}><span className={`room-avatars ${group?'group':''}`}>{r.participants.slice(0,3).map(id=><Avatar key={id} id={id} size={32}/>)}</span><span className="room-text"><strong>{group?t("Group chat · {0} agents",{"0":r.participants.length}):`1:1 · ${titles[r.participants[0]]}`}</strong><small>{t('{count} messages ·',{count:r.message_count})} {group&&!r.title?r.participants.map(id=>titles[id]).join(', '):r.title}</small></span></button>;})}
         {!rooms.length&&<div className="reflect-empty"><p>{t("No conversations yet. You can still reflect on your view, or talk with the perspectives first.")}</p><button className="inline-link" onClick={onConverse}>{t("Go to conversations →")}</button></div>}</div>
     </section>
-    <section className="reflect-write"><h2 className="reflect-label">{t("✍️ YOUR CURRENT VIEW")}</h2>
+    <section className="reflect-write"><h2 className="reflect-label">{t("Your current view")}</h2>
       <div className="reflect-editor"><textarea readOnly={catalog.read_only} ref={editor} aria-label={t("Your current view")} maxLength={12000} placeholder={t("Write what you believe now, in your own words.")} value={value} onChange={e=>onChange(e.target.value)}/>
         <div className="reflect-prompts"><strong>{t("NEED A STARTING POINT?")}</strong><p>{t("Optional prompts. Your own words come first.")}</p><div>{PROMPTS.map(p=><button key={p} type="button" onClick={()=>prompt(t(p))}>{t(p)}</button>)}</div></div></div>
       {error&&<div className="inline-error" role="alert"><p>{error}</p></div>}
@@ -112,20 +112,48 @@ function ReviewView({catalog,rooms,initial,current,analysis,feedback,savedAt,sav
     choose(next);requestAnimationFrame(()=>{const el=document.getElementById(`${id}-point-${index}`);el?.focus({preventScroll:true});el?.scrollIntoView({block:'nearest'});});
   }
   const highlighted=items.filter(item=>feedback[item.index]?.verdict!=='not');
+  // Under "All", the category at the reading line of the observations panel is the one in focus.
+  const [scrolled,setScrolled]=useState<ReflectionCategory|null>(null);
+  useEffect(()=>{
+    const el=panel.current;if(category!=='all'||!el)return;
+    const update=()=>{
+      const sections=[...el.querySelectorAll<HTMLElement>('.review-category[data-category]')];
+      if(!sections.length){setScrolled(null);return;}
+      const scrollable=getComputedStyle(el).overflowY!=='visible'&&el.scrollHeight>el.clientHeight+2;
+      const line=scrollable?el.getBoundingClientRect().top+el.clientHeight*.3:window.innerHeight*.3;
+      // Before any scrolling, "All" shows every passage at full strength.
+      if(scrollable?el.scrollTop<8:sections[0].getBoundingClientRect().top>line){setScrolled(null);return;}
+      let current=sections[0];
+      for(const section of sections)if(section.getBoundingClientRect().top<=line)current=section;
+      if(scrollable&&el.scrollTop+el.clientHeight>=el.scrollHeight-2)current=sections[sections.length-1];
+      setScrolled(current.dataset.category as ReflectionCategory);
+    };
+    update();
+    el.addEventListener('scroll',update,{passive:true});window.addEventListener('scroll',update,{passive:true});window.addEventListener('resize',update);
+    return()=>{el.removeEventListener('scroll',update);window.removeEventListener('scroll',update);window.removeEventListener('resize',update);};
+  },[category,sorted.length]);
+  const focus=category==='all'?scrolled:category;
+  // Bring the first passage of the focused category into view inside each (height-capped) view box.
+  const views=useRef<HTMLElement>(null);
+  useEffect(()=>{
+    if(!focus||!views.current)return;
+    const behavior=window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth';
+    views.current.querySelectorAll<HTMLElement>('.view-card').forEach(card=>{
+      const mark=card.querySelector<HTMLElement>(`.opinion-highlight.${focus}`);if(!mark)return;
+      card.scrollTo({top:card.scrollTop+mark.getBoundingClientRect().top-card.getBoundingClientRect().top-20,behavior});
+    });
+  },[focus]);
   async function save(){setSaving(true);setError('');try{const result=await request<{saved_at:string;reflection_id?:string}>('/reflections',{initial_opinion:initial,current_view:current,analysis,feedback,...(savedId?{reflection_id:savedId}:{})});onSaved(result.saved_at,result.reflection_id);}catch(e){setError((e as Error).message);}finally{setSaving(false);}}
-  const chats=[analysis.one_to_one&&t("{0} one-to-one chat{1}",{"0":analysis.one_to_one,"1":analysis.one_to_one>1?'s':''}),analysis.group&&t("{0} group discussion{1}",{"0":analysis.group,"1":analysis.group>1?'s':''})].filter(Boolean).join(' + ');
-  return <main className="reflect review"><div className="reflect-title"><p className="eyebrow">{t("STEP 03 · REFLECTION ON ONE'S OWN VIEWPOINT")}</p><h1>{t('How your thinking evolved')}</h1><p>{t('Compare your initial and current views, then trace the observations back to your conversations. Your view can stay the same, change, or grow.')} {readOnly?t('This is a completed example.'):t('These are AI-suggested observations. You decide which interpretations fit your experience.')}</p></div>
-    <div className="review-columns"><aside className="review-view" aria-label={t('Your views in full')}>
-      <section className="opinion-section"><h2 className="reflect-label">{t('📌 YOUR INITIAL VIEW')}</h2><div className="view-card initial-view"><OpinionText text={initial} items={highlighted} field="before_quote" onPoint={point}/></div></section>
-      <section className="opinion-section"><div className="opinion-heading"><h2 className="reflect-label">{t('✍️ YOUR CURRENT VIEW')}</h2>{!readOnly&&<button className="opinion-edit" onClick={onEdit}>{t('✎ Edit my current view')}</button>}</div><div className="view-card current-view"><OpinionText text={current} items={highlighted} field="now_quote" onPoint={point}/></div></section>
-      <div className="opinion-legend" aria-label={t('Observation categories')}>{CATEGORIES.map((c,n)=><span key={c.key} className={c.key}><i aria-hidden="true"/>({n+1}) {t(c.tab)}</span>)}</div>
-      <p className="reflect-help">{t('Select an underlined passage to read its related observation.')}</p>
-      {chats&&<p className="reflect-help">{t('Your discussions:')} {chats}</p>}
+  return <main className="reflect review"><div className="reflect-title"><p className="eyebrow">{t("STEP 03 · REFLECTION ON ONE'S OWN VIEWPOINT")}</p><h1>{t('How your thinking evolved')}</h1><p className="reflect-basis">{t('Compare your initial and current views, then follow each observation back to the conversation it came from.')} {readOnly?t('This is a completed example.'):t('These are AI-suggested observations. You decide which interpretations fit your experience.')}</p></div>
+    <div className="review-columns"><aside ref={views} className="review-view" data-focus={focus??undefined} aria-label={t('Your views in full')}>
+      <section className="opinion-section"><h2 className="reflect-label">{t('Your initial view')}</h2><div className="view-card initial-view"><OpinionText text={initial} items={highlighted} field="before_quote" onPoint={point}/></div></section>
+      <section className="opinion-section"><div className="opinion-heading"><h2 className="reflect-label">{t('Your current view')}</h2>{!readOnly&&<button className="opinion-edit" onClick={onEdit}>{t('✎ Edit my current view')}</button>}</div><div className="view-card current-view"><OpinionText text={current} items={highlighted} field="now_quote" onPoint={point}/></div></section>
+      <div className="review-view-foot"><div className="opinion-legend" aria-label={t('Observation categories')}>{CATEGORIES.map((c,n)=><span key={c.key} className={c.key}><i aria-hidden="true"/>({n+1}) {t(c.tab)}</span>)}</div></div>
     </aside>
-    <section className="review-panel" aria-label={t('Reflection observations')}><header className="review-panel-head"><div><h2>{t('🧭 How your thinking evolved')}</h2><span>{t('Scroll to read each part ↓')}</span></div>
+    <section className="review-panel" aria-label={t('Reflection observations')}><header className="review-panel-head"><div><h2>{t('Reflection observations')}</h2><span>{t('Scroll to read each part ↓')}</span></div>
       <div className="review-filters" role="group" aria-label={t('Filter observations')}><button aria-pressed={category==='all'} className={category==='all'?'active':''} onClick={()=>choose('all')}>{t('All')}</button>{CATEGORIES.map((c,n)=>{const count=sorted.filter(i=>i.category===c.key).length;return <button key={c.key} aria-pressed={category===c.key} className={`${c.key} ${category===c.key?'active':''}`} disabled={!count} onClick={()=>choose(c.key)}><b aria-hidden="true">{n+1}</b>{t(c.tab)} · {count}</button>;})}</div>
     </header><div className="review-scroll" ref={panel} tabIndex={0} role="region" aria-label={t('Reflection details')}>
-      {CATEGORIES.filter(c=>category==='all'||category===c.key).map(meta=>{const shown=sorted.filter(i=>i.category===meta.key);if(!shown.length)return null;const number=CATEGORIES.findIndex(c=>c.key===meta.key)+1;return <section className={`review-category ${meta.key}`} key={meta.key} aria-labelledby={`${id}-${meta.key}`}><div className="review-category-head"><b className="category-number" aria-hidden="true">{number}</b><div><h2 id={`${id}-${meta.key}`}>{t(meta.title)}</h2><p>{t(meta.description)}</p></div><span>{t(shown.length===1?'{count} point':'{count} points',{count:shown.length})}</span></div>
+      {CATEGORIES.filter(c=>category==='all'||category===c.key).map(meta=>{const shown=sorted.filter(i=>i.category===meta.key);if(!shown.length)return null;const number=CATEGORIES.findIndex(c=>c.key===meta.key)+1;return <section className={`review-category ${meta.key}`} data-category={meta.key} key={meta.key} aria-labelledby={`${id}-${meta.key}`}><div className="review-category-head"><b className="category-number" aria-hidden="true">{number}</b><div><h2 id={`${id}-${meta.key}`}>{t(meta.title)}</h2><p>{t(meta.description)}</p></div><span>{t(shown.length===1?'{count} point':'{count} points',{count:shown.length})}</span></div>
       <div className="review-items">{shown.map(item=>{const verdict=feedback[item.index]?.verdict??null;const related=rooms.find(room=>room.room_id===item.moment?.room_id);return <article id={`${id}-point-${item.index}`} tabIndex={-1} key={item.index} className={`review-item ${item.category} ${verdict==='not'?'dismissed':''}`}>
         <h3>{item.title}</h3><p className="item-explanation">{item.explanation}</p>
         {(item.before_quote||item.now_quote)&&<div className="item-quotes"><div><span>{t("BEFORE")}</span><p>{item.before_quote?`“${item.before_quote}”`:t("Not in your initial view")}</p></div><div className="now"><span>{t("NOW")}</span><p>{item.now_quote?`“${item.now_quote}”`:t("Not in your current view")}</p></div></div>}

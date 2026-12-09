@@ -38,7 +38,7 @@ def prepare_runtime():
     # Only public source/presentation artifacts are copied, never local personal rooms.
     analysis = Path('data/processed/BAHKmi4F1L8_20261026-144540')
     for relative in ('01_filter/filtered.json', '02_group/groups.json', '03_agents/agents.json',
-                     '04_web/catalog.json', '04_web/translations.json', '04_web/example_journey.json', '04_web/example_journey.ko.json'):
+                     '04_web/catalog.json', '04_web/translations.json', '04_web/example_journey.json', '04_web/example_journey.ko.json', '04_web/keywords.json'):
         source = ROOT/analysis/relative
         if source.exists():
             target = runtime/analysis/relative
