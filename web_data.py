@@ -91,7 +91,7 @@ class WebData:
         result['video']['title'] = self.filter_meta.get('source_meta', {}).get('title', result['video']['title'])
         for card in result['agents']:
             profile = self.profiles[card['agent_id']]
-            card.update(title=profile['name'], subtitle='실제 댓글을 바탕으로 구성한 관점',
+            card.update(title=profile['name'], subtitle='',
                         stance=profile['stance'], full_stance=profile['stance'],
                         reasoning=profile['key_arguments'][0]['argument'] if profile['key_arguments'] else profile['stance'],
                         arguments=[{'text': item['argument'], 'comment_ids': item['supporting_comment_ids']} for item in profile['key_arguments']],

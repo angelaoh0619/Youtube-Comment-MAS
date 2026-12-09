@@ -232,7 +232,7 @@ test('Korean conversation guidance and reflection work on a phone',async({page})
   await page.getByRole('button',{name:'전체 해제',exact:true}).click();
   await expect(page.getByRole('button',{name:'메시지 보내기',exact:true})).toBeDisabled();
   expect(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth)).toBe(false);
-  await page.getByRole('button',{name:'성찰',exact:true}).click();
+  await page.getByRole('button',{name:'Reflect',exact:true}).click();
   await expect(page.getByRole('heading',{name:'지금은 어떻게 생각하나요?'})).toBeVisible();
   await expect(page.getByRole('textbox',{name:'현재 생각',exact:true})).toBeVisible();
   expect(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth)).toBe(false);
