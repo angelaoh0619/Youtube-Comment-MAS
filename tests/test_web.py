@@ -224,6 +224,38 @@ class WebTests(unittest.TestCase):
         self.assertEqual(messages[-1]['sender_id'], 'g2')
         self.assertEqual(messages[-1]['reply_to'], messages[-2]['message_id'])
 
+    def test_hidden_uncertainty_is_excluded_from_api_previews_and_reflection(self):
+        rid = self.create(['g1'])
+        self.wait(self.ask(rid, ['g1']))
+        room = self.app.room(rid)
+        reply = room.state['messages'][-1]
+        visible = reply['text']
+        hidden = 'A hidden uncertain qualification.'
+        reply['segments'].insert(0, {'text': hidden, 'basis': 'uncertain', 'comment_ids': []})
+        reply['text'] = '\n\n'.join(s['text'] for s in reply['segments'])
+        room.save()
+        public = self.app.public_room(rid)
+        self.assertEqual(public['messages'][-1]['text'], visible)
+        self.assertEqual(len(public['messages'][-1]['segments']), 1)
+        self.assertEqual(public['preview'], visible[:100])
+        self.assertNotIn(hidden, json.dumps(self.app.transcripts()))
+        self.assertIn(hidden, reply['text'])
+
+    def test_uncertain_only_reply_does_not_start_an_invisible_discussion(self):
+        rid = self.create()
+        self.wait(self.ask(rid))
+        room = self.app.room(rid)
+        reply = room.state['messages'][-1]
+        reply.update(text='An uncertain-only answer.', segments=[{'text': 'An uncertain-only answer.', 'basis': 'uncertain', 'comment_ids': []}], evidence=[])
+        room.save()
+        self.assertNotIn(reply['message_id'], [m['message_id'] for m in self.app.public_room(rid)['messages']])
+        self.app.set_paused(rid, False)
+        before = len(self.client.calls)
+        self.wait(self.app.advance(rid, {'request_id': 'hidden-turn'}))
+        self.assertEqual(len(self.client.calls), before)
+        self.assertTrue(self.app.public_room(rid)['paused'])
+        self.assertTrue(self.app.room(rid).state['web_paused'])
+
     def test_room_progress_counts_answered_user_questions_not_agent_messages(self):
         rid = self.create()
         self.assertEqual(self.app.public_room(rid, False)['completed_turns'], 0)

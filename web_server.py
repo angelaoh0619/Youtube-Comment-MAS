@@ -16,7 +16,7 @@ from urllib.parse import unquote, urlsplit
 from filter_comments import digest, write_json
 from group_comments import arr, enum, obj, require
 from llm_client import ModelError, create_client, read_settings
-from perspective_agents import ChatSession, clone, detect_language
+from perspective_agents import ChatSession, clone, detect_language, visible_message_text
 from web_data import DEFAULT_DATA, ROOT, WebData
 from firebase_backend import AuthenticationError, FirebaseBackend
 from analysis_pipeline import AnalysisError, AnalysisLibrary, example_summary
@@ -117,7 +117,7 @@ class Application:
                     'active_job': self.active.get(room_id), 'message_count': len(s['messages']),
                     'completed_turns': sum(count > 0 for count in turns),
                     'multi_agent_turns': sum(count > 1 for count in turns),
-                    'preview': s['messages'][-1]['text'][:100] if s['messages'] else 'Start with your own question',
+                    'preview': next((visible_message_text(m)[:100] for m in reversed(s['messages']) if visible_message_text(m).strip()), 'Start with your own question'),
                     'auto_turns': s.get('web_auto_turns', 0), 'auto_limit': 6})
         if full:
             messages = []
@@ -125,11 +125,15 @@ class Application:
             for m in s['messages']:
                 if m['role'] == 'user':
                     language = m.get('language', s.get('language', 'en'))
+                text = visible_message_text(m)
+                if not text.strip():
+                    continue
                 message = {k: clone(m[k]) for k in ('message_id', 'role', 'sender_id', 'reply_to', 'text', 'created_at')}
+                message['text'] = text
                 message['language'] = language
                 if m['role'] == 'user' and 'recipient_ids' in m:
                     message['recipient_ids'] = clone(m['recipient_ids'])
-                message['segments'] = clone(m.get('segments', []))
+                message['segments'] = clone([s for s in m.get('segments', []) if s['basis'] != 'uncertain'])
                 message['follow_up_questions'] = clone(m.get('follow_up_questions', []))
                 evidence = []
                 for c in m.get('evidence', []):
@@ -291,7 +295,11 @@ class Application:
             require(turns < 6, 'Resume the discussion to continue.')
             participants = room.state['participants']
             last = next((m for m in reversed(room.state['messages']) if m['role'] == 'agent'), None)
-            require(last is not None, 'Ask a question before starting the discussion.')
+            if last is None or not visible_message_text(last).strip():
+                self.pause_event(room_id).set()
+                room.state['web_paused'] = True
+                room.save()
+                return {'paused': True}
             idx = participants.index(last['sender_id'])
             aid = participants[(idx+1) % len(participants)]
             result = room.answer(last['message_id'], [aid], self.client)
@@ -330,7 +338,7 @@ class Application:
                           'participants': [titles.get(a, a) for a in s['participants']],
                           'messages': [{'message_id': m['message_id'], 'role': m['role'],
                                         'speaker': ('나' if language == 'ko' else 'You') if m['role'] == 'user' else titles.get(m['sender_id'], m['sender_id']),
-                                        'text': m['text'][:700]} for m in s['messages'][-30:]]})
+                                        'text': visible_message_text(m)[:700]} for m in s['messages'][-30:] if visible_message_text(m).strip()]})
         return rooms
 
     def reflect(self, initial, current, language=None):
@@ -521,7 +529,7 @@ class Accounts:
                 first = next((message['text'] for message in record['messages'] if message['role'] == 'user'), '')
                 rooms.append({**context, 'room_id': room_id, 'title': record.get('web_title') or first[:60],
                               'participants': record['participants'], 'message_count': len(record['messages']),
-                              'preview': record['messages'][-1]['text'][:140], 'updated_at': record.get('updated_at', '')})
+                              'preview': next((visible_message_text(m)[:140] for m in reversed(record['messages']) if visible_message_text(m).strip()), ''), 'updated_at': record.get('updated_at', '')})
             for reflection_id in scoped.list_ids('reflections'):
                 if not re.fullmatch(r'saved-[a-f0-9]{32}', reflection_id):
                     continue
